@@ -1,0 +1,110 @@
+
+import heapq
+
+# Initialize Initial State and Goal State
+start = (2, 8, 3,
+         1, 6, 4,
+         7, 0, 5)
+
+goal = (1, 2, 3,
+        8, 0, 4,
+        7, 6, 5)
+
+
+# Heuristic: Number of Misplaced Tiles
+def heuristic(state):
+    count = 0
+
+    for i in range(9):
+        if state[i] != 0 and state[i] != goal[i]:
+            count += 1
+
+    return count
+
+
+# Generate Neighboring States
+def get_neighbors(state):
+    neighbors = []
+
+    zero = state.index(0)
+    row, col = zero // 3, zero % 3
+
+    moves = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+    for dr, dc in moves:
+        r, c = row + dr, col + dc
+
+        if 0 <= r < 3 and 0 <= c < 3:
+            pos = r * 3 + c
+
+            new_state = list(state)
+            new_state[zero], new_state[pos] = (
+                new_state[pos], new_state[zero]
+            )
+
+            neighbors.append(tuple(new_state))
+
+    return neighbors
+
+
+# A* Search Algorithm
+def astar(start):
+    pq = []
+    heapq.heappush(pq, (heuristic(start), 0, start))
+
+    parent = {start: None}
+    cost = {start: 0}
+
+    while pq:
+        f, g, current = heapq.heappop(pq)
+
+        if g != cost[current]:
+            continue
+
+        if current == goal:
+            path = []
+
+            while current is not None:
+                path.append(current)
+                current = parent[current]
+
+            return path[::-1]
+
+        for neighbor in get_neighbors(current):
+            new_g = g + 1
+
+            if neighbor not in cost or new_g < cost[neighbor]:
+                cost[neighbor] = new_g
+                parent[neighbor] = current
+
+                h = heuristic(neighbor)
+                f = new_g + h
+
+                heapq.heappush(pq, (f, new_g, neighbor))
+
+    return None
+
+
+# Display Solution
+solution = astar(start)
+
+if solution:
+    print("Solution Found!")
+    print("Total Moves:", len(solution) - 1)
+
+    for step, state in enumerate(solution):
+        print("\nStep", step)
+
+        for i in range(0, 9, 3):
+            print(*state[i:i+3])
+
+        g = step
+        h = heuristic(state)
+        f = g + h
+
+        print("g(n) =", g)
+        print("h(n) =", h)
+        print("f(n) =", f)
+
+else:
+    print("No Solution Exists!")
