@@ -1,0 +1,57 @@
+facts = [
+    ("American", "Robert"),
+    ("Enemy", "Country"),
+    ("Missile", "M1"),
+    ("Owns", "Cuba", "M1"),
+    ("Sells", "Robert", "M1", "Country"),
+    ("Country", "Cuba")
+]
+
+
+def forward_chaining(facts):
+    inferred = True
+
+    while inferred:
+        inferred = False
+        new_facts = set()
+
+        for fact in facts:
+            if fact[0] == "Enemy":
+                new_facts.add(("Hostile", fact[1]))
+
+        for fact in facts:
+            if fact[0] == "Missile":
+                new_facts.add(("Weapon", fact[1]))
+
+        for american in facts:
+            if american[0] == "American":
+                person = american[1]
+
+        for sale in facts:
+            if sale[0] == "Sells":
+                seller, item, country = sale[1:]
+
+                if seller != person:
+                    continue
+
+                if ("Weapon", item) in facts and ("Hostile", country) in facts:
+                    new_facts.add(("Criminal", person))
+
+        for fact in new_facts:
+            if fact not in facts:
+                facts.append(fact)
+                inferred = True
+
+    return facts
+
+
+result = forward_chaining(facts)
+
+print("Inferred Facts:")
+for fact in result:
+    print(fact)
+
+if ("Criminal", "Robert") in result:
+    print("Robert is a criminal.")
+else:
+    print("Robert is not a criminal.")
