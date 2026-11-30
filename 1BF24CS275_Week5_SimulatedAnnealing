@@ -1,0 +1,43 @@
+
+import random
+import math
+
+def heuristic(state):
+    conflicts = 0
+    for i in range(len(state)):
+        for j in range(i + 1, len(state)):
+            if abs(state[i] - state[j]) == abs(i - j):
+                conflicts += 1
+    return conflicts
+
+def simulated_annealing():
+    current = [3, 1, 2, 0]
+    goal = [2, 0, 3, 1]
+    temperature = 100
+
+    print("Initial State:", current)
+
+    while temperature > 0.1:
+        if current == goal:
+            break
+
+        neighbor = current[:]
+        i = random.randint(0, 3)
+        j = random.randint(0, 3)
+        neighbor[i] = j
+
+        delta = heuristic(current) - heuristic(neighbor)
+
+        if delta > 0 or random.random() < math.exp(delta / temperature):
+            current = neighbor
+
+        print("Current State:", current)
+
+        temperature *= 0.95
+
+    if current == goal:
+        print("Goal State Reached:", current)
+    else:
+        print("Final State:", current)
+
+simulated_annealing()
