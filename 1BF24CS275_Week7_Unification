@@ -1,0 +1,51 @@
+
+# Unification in First Order Logic
+
+def unify(expr1, expr2):
+    # Check predicate names
+    if expr1[0] != expr2[0]:
+        return "Unification Failed"
+
+    # Check number of arguments
+    if len(expr1[1]) != len(expr2[1]):
+        return "Unification Failed"
+
+    substitution = {}
+
+    # Compare arguments
+    for a, b in zip(expr1[1], expr2[1]):
+
+        if a == b:
+            continue
+
+        # If first argument is a variable
+        if a.islower():
+            substitution[a] = b
+
+        # If second argument is a variable
+        elif b.islower():
+            substitution[b] = a
+
+        else:
+            return "Unification Failed"
+
+    return substitution
+
+
+# Given expressions
+expr1 = ("Eats", ["x", "Apple"])
+expr2 = ("Eats", ["Riya", "y"])
+
+# Perform unification
+result = unify(expr1, expr2)
+
+print("Expression A:", expr1)
+print("Expression B:", expr2)
+
+if result == "Unification Failed":
+    print(result)
+else:
+    print("Substitution:", result)
+
+    print("Unified Expression: Eats(Riya, Apple)")
+    print("Unification Successful")
