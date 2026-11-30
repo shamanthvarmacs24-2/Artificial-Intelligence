@@ -1,0 +1,48 @@
+
+# Resolution in First Order Logic
+
+def resolve(c1, c2):
+    for literal in c1:
+        opposite = literal[1:] if literal.startswith("~") else "~" + literal
+
+        if opposite in c2:
+            return (c1 - {literal}) | (c2 - {opposite})
+
+    return None
+
+
+# Given clauses
+C1 = {"~Food(Peanuts)", "Likes(John,Peanuts)"}
+C2 = {"~Alive(Anil)", "NotKilled(Anil)"}
+C3 = {"Alive(Anil)"}
+C4 = {"Eats(Anil,Peanuts)"}
+C5 = {"~Eats(Anil,Peanuts)",
+      "~NotKilled(Anil)", "Food(Peanuts)"}
+
+# Negation of the goal
+C6 = {"~Likes(John,Peanuts)"}
+
+print("Resolution Proof")
+
+# Step 1: Prove Anil is not killed
+r1 = resolve(C3, C2)
+print("Step 1:", r1)
+
+# Step 2: Prove peanuts are food
+r2 = resolve(C4, C5)
+r3 = resolve(r2, r1)
+print("Step 2:", r3)
+
+# Step 3: Prove John likes peanuts
+r4 = resolve(r3, C1)
+print("Step 3:", r4)
+
+# Step 4: Resolve with negated goal
+r5 = resolve(r4, C6)
+print("Step 4:", r5)
+
+if r5 == set():
+    print("\nGoal proved by resolution!")
+    print("John likes peanuts.")
+else:
+    print("\nGoal cannot be proved.")
